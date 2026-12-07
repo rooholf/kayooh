@@ -66,12 +66,29 @@ jobs:
 
             Rules:
             - Every claim must cite an issue number, PR number, or file path.
-            - Do NOT run git commit, git push, git checkout or any branch
+            -             Do NOT run git commit, git push, git checkout or any branch
               operation. Only write the report file — later workflow steps deliver
               it (run summary + tracker issue comment). There is nothing to commit.
-            - Do not implement anything; do not open branches or PRs.
-            - Do not close or reopen issues; report only.
+            - Do not implement anything; do not open branches or PRs. If the
+              harness is forced to open one anyway, it MUST target `staging`
+              (AGENTS.md §8) — never `main` (promotion-only).
+            - Do not close or reopen issues or pull requests; report only.
             - If ISSUE_SKILL_MAP.md is stale versus reality, say exactly what moved.
+
+      - name: Reconcile report file (pre-PR safety net)
+        # AGENTS.md §8: the harness may force a PR after this run. If the report
+        # was written but not committed, commit it here so the forced PR carries a
+        # clean, reviewable diff; if the tree is clean, do nothing (no commit, no
+        # branch to push).
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet; then
+            git add .github/roadmap-audit-report.md
+            git commit -m "docs(audit): weekly roadmap audit report"
+            echo "::notice::Report file committed locally; any harness-forced PR carries it."
+          else
+            echo "Working tree clean — nothing to commit for any forced PR."
+          fi
 
       - name: Publish report to run summary
         if: always()
@@ -148,12 +165,25 @@ jobs:
 
             Rules:
             - Every claim must cite an issue number, PR number, or file path.
-            - Do NOT run git commit, git push, git checkout or any branch
+            -             Do NOT run git commit, git push, git checkout or any branch
               operation. Only write the report file — later workflow steps deliver
               it (run summary + tracker issue comment). There is nothing to commit.
-            - Do not implement anything; do not open branches or PRs.
-            - Do not close or reopen issues; report only.
+            - Do not implement anything; do not open branches or PRs. If the
+              harness is forced to open one anyway, it MUST target `staging`
+              (AGENTS.md §8) — never `main` (promotion-only).
+            - Do not close or reopen issues or pull requests; report only.
             - If ISSUE_SKILL_MAP.md is stale versus reality, say exactly what moved.
+
+      - name: Reconcile report file (pre-PR safety net)
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet; then
+            git add .github/roadmap-audit-report.md
+            git commit -m "docs(audit): weekly roadmap audit report"
+            echo "::notice::Report file committed locally; any harness-forced PR carries it."
+          else
+            echo "Working tree clean — nothing to commit for any forced PR."
+          fi
 
       - name: Publish report to run summary
         if: always()
