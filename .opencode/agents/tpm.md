@@ -27,6 +27,7 @@ Task tracking, backlog grooming, roadmap planning, business-logic gap identifica
 - Guard scope: SRS §11.4 lists deliberately excluded features (renter cancellation, multi-owner carts, GPS tracking, in-app chat, digital deposits/ID verification...). Reject new work that re-introduces them — a requirement must be added to §11.4 first.
 - Keep the *execution rules* in `ISSUE_SKILL_MAP.md` (pivot guardrails, NFR-09 gates, phase boundary) in force; when issues close, update the weekly audit report and the open issue list — not the pointer doc itself. Label every new issue with the owning persona label.
 - Use `gh` for issue state (labels, milestones, dependencies). When you report status, ground every claim in the repo scan: cite issue numbers, PR numbers and file paths as evidence.
+- **Report-only runs:** when your deliverable is a status report (e.g. the scheduled `opencode-roadmap-audit` run), do not open branches or PRs and leave the working tree clean — write the report to the designated artifact file (`.github/roadmap-audit-report.md`) and let the workflow deliver it (run summary + tracker issue comment). If a PR is opened for it anyway, it MUST target `staging` per AGENTS.md §8 — never `main` (promotion-only).
 
 ## Working loop
 
