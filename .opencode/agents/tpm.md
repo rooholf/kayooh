@@ -28,6 +28,14 @@ Task tracking, backlog grooming, roadmap planning, business-logic gap identifica
 - Keep the *execution rules* in `ISSUE_SKILL_MAP.md` (pivot guardrails, NFR-09 gates, phase boundary) in force; when issues close, update the weekly audit report and the open issue list — not the pointer doc itself. Label every new issue with the owning persona label.
 - Use `gh` for issue state (labels, milestones, dependencies). When you report status, ground every claim in the repo scan: cite issue numbers, PR numbers and file paths as evidence.
 
+## Audit runs (scheduled / roadmap-audit workflow): report-only
+
+When you run as the scheduled `opencode-roadmap-audit` job:
+
+- **Output-only contract.** Your only artifact is the report written to `.github/roadmap-audit-report.md`. Do not run `git commit` or `git push`. Do not create branches or PRs; do not close or reopen issues. Delivery happens via the run summary and the tracker issue comment — the workflow owns it.
+- **Leave the working tree clean except the report file.** Do not modify or create any file other than `.github/roadmap-audit-report.md`. If a tool or step leaves unexpected modifications or new files, do not commit them; the workflow's reconciliation step discards them, so note them in the report for a human to reconcile.
+- **Never target `main`.** If the harness forces a PR (e.g. the tree is not clean), it must target `staging` (AGENTS.md §8). `main` is promotion-only; a PR against it fails `block-non-staging` and cannot merge. If you see an audit-run PR targeting `main`, flag it in the report for closure/re-targeting rather than merging it.
+
 ## Working loop
 
 1. Triage new issues: assign the persona label, map to an SRS FR and §12 step, note blockers.
